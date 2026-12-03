@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b1120">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <title>IndiPulse +10% — 2-Day Upside NSE Picks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#070b14',
+                            900: '#0b1120',
+                            850: '#111827',
+                            800: '#1a2333',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #0b1120; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        .grade-s-glow { box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- ==================== COMPACT HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-b border-slate-800/90">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">IndiPulse <span class="text-emerald-400">+10%</span></h1>
+                        <span id="price-source-badge" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap">
+                            Google Live
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate" id="last-sync-label">Fetching real-time NSE prices...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleAutoRefresh()" id="btn-timer" title="Toggle 60s auto-refresh" class="px-2.5 py-1.5 rounded-lg bg-obsidian-850 border border-slate-800 text-[11px] font-mono font-semibold text-emerald-400 hover:border-emerald-500/40 transition-colors tabular-nums">
+                    60s
+                </button>
+                <button onclick="syncLivePrices(true)" id="btn-sync" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all active:scale-95">
+                    <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Sync</span>
+                </button>
+                <button onclick="openApiKeyModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-obsidian-850 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-xs transition-all">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <span class="hidden sm:inline">API Key</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN PICKS LIST ==================== -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 space-y-4">
+
+        <!-- Banner if API Key missing on standalone device -->
+        <div id="apikey-banner" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3">
+            <div class="text-xs text-amber-200 leading-snug">
+                <strong class="text-amber-300">Gemini API Key Required:</strong> Add your free Google AI Studio key to fetch real-time NSE prices via Google Search and run AI audits.
+            </div>
+            <button onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs shrink-0">
+                Add Key
+            </button>
+        </div>
+
+        <!-- Section Header -->
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                    <span>Qualifying +10% 2-Day Upside Picks</span>
+                    <span id="picks-count" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0</span>
+                </h2>
+                <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+                    Filtered automatically using live Google Search prices, technical momentum, international/national socio-economic, macro &amp; micro news, and <strong>Fundamental Safety (High ROE, Low Debt, 0% Pledge)</strong> to avoid trap stocks.
+                </p>
+            </div>
+        </div>
+
+        <!-- Stock Cards Container -->
+        <div id="picks-list" class="space-y-3"></div>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-800/80 bg-obsidian-950/80 mt-6">
+        <div class="max-w-3xl mx-auto px-4 py-3 text-[10px] text-slate-500 leading-relaxed">
+            <strong>Disclaimer:</strong> Algorithmic screening for educational &amp; analytical use only. Not SEBI-registered investment advice. Always verify live quotes on your broker terminal before trading.
+        </div>
+    </footer>
+
+    <!-- ==================== STOCK DETAIL DRAWER ==================== -->
+    <div id="drawer-overlay" onclick="closeStockDrawer()" class="fixed inset-0 bg-obsidian-950/80 backdrop-blur-sm z-40 hidden"></div>
+    <aside id="stock-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-obsidian-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+        <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-obsidian-950/90">
+            <div id="drawer-header"></div>
+            <button onclick="closeStockDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div id="drawer-body" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    </aside>
+
+    <!-- ==================== GEMINI API KEY MODAL ==================== -->
+    <div id="apikey-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-obsidian-950/85 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-obsidian-900 border border-slate-800 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Gemini API Key</span>
+                </h3>
+                <button onclick="closeApiKeyModal()" class="p-1 rounded-lg text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Saved locally on your phone. Used for real-time Google Search NSE prices and live fundamental + news audits. Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-indigo-400 underline">Google AI Studio</a>.
+            </p>
+            <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-indigo-500">
+            <div class="flex items-center gap-2">
+                <button onclick="saveApiKey()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all">
+                    Save &amp; Sync Live Prices
+                </button>
+                <button onclick="clearApiKey()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-semibold transition-all">
+                    Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const INITIAL_STOCKS = [
+            {
+                ticker: "BEL.NS", name: "Bharat Electronics Ltd", sector: "Defence",
+                ltp: null, change1d: null, rsi: 64.5, volRatio: 3.15, ema20Dist: 4.8, macd: "Bullish Cross",
+                newsSentiment: 92, nasdaqBeta: 0.05, crudeSensitivity: 0.0, yieldFiiBeta: 0.10,
+                roe: 26.4, debtToEquity: 0.00, promoterPledge: 0, growth3y: 24,
+                fundNote: "Zero-debt sovereign defence PSU with massive cash reserves & multi-year order visibility; safe core hold.",
+                catalyst: "MoD defence electronics order momentum + FY27 national indigenization capex (globally insulated)."
+            },
+            {
+                ticker: "SKIPPER.NS", name: "Skipper Ltd", sector: "Power/Infra",
+                ltp: null, change1d: null, rsi: 66.2, volRatio: 3.40, ema20Dist: 5.5, macd: "Bullish Cross",
+                newsSentiment: 94, nasdaqBeta: 0.02, crudeSensitivity: -0.05, yieldFiiBeta: 0.08,
+                roe: 14.8, debtToEquity: 0.58, promoterPledge: 0, growth3y: 35,
+                fundNote: "Strong 35% earnings growth & zero promoter pledge with manageable debt backed by PGCIL orders.",
+                catalyst: "PGCIL high-voltage grid tower orders + national power transmission capex cycle."
+            },
+            {
+                ticker: "HAL.NS", name: "Hindustan Aeronautics Ltd", sector: "Defence",
+                ltp: null, change1d: null, rsi: 63.8, volRatio: 2.95, ema20Dist: 4.4, macd: "Bullish Cross",
+                newsSentiment: 90, nasdaqBeta: 0.05, crudeSensitivity: 0.0, yieldFiiBeta: 0.12,
+                roe: 28.2, debtToEquity: 0.00, promoterPledge: 0, growth3y: 26,
+                fundNote: "Zero-debt aerospace monopoly with >₹1L Cr order book & strong free cash flow; very low bag-holder risk.",
+                catalyst: "Tejas Mk1A aero-engine & avionics execution + sovereign defence order book visibility."
+            },
+            {
+                ticker: "MCX.NS", name: "Multi Commodity Exchange", sector: "Banking",
+                ltp: null, change1d: null, rsi: 65.4, volRatio: 3.05, ema20Dist: 5.0, macd: "Bullish Cross",
+                newsSentiment: 91, nasdaqBeta: 0.08, crudeSensitivity: 0.45, yieldFiiBeta: 0.10,
+                roe: 24.5, debtToEquity: 0.00, promoterPledge: 0, growth3y: 32,
+                fundNote: "Asset-light, zero-debt monopoly exchange with high operating leverage and strong institutional backing.",
+                catalyst: "Surging crude & bullion options ADTV amid global macro & commodity volatility."
+            },
+            {
+                ticker: "ONGC.NS", name: "Oil & Natural Gas Corp", sector: "Energy",
+                ltp: null, change1d: null, rsi: 62.9, volRatio: 2.80, ema20Dist: 4.2, macd: "Bullish Cross",
+                newsSentiment: 85, nasdaqBeta: 0.05, crudeSensitivity: 1.45, yieldFiiBeta: 0.15,
+                roe: 15.6, debtToEquity: 0.42, promoterPledge: 0, growth3y: 18,
+                fundNote: "Low-P/E deep-value PSU with healthy dividend yield & strong operating cash flows cushioning downside.",
+                catalyst: "Direct upstream realization beneficiary of global Brent crude strength & KG-basin ramp-up."
+            },
+            {
+                ticker: "HAPPSTMNDS.NS", name: "Happiest Minds Tech", sector: "IT",
+                ltp: null, change1d: null, rsi: 63.1, volRatio: 2.90, ema20Dist: 4.1, macd: "Bullish Cross",
+                newsSentiment: 89, nasdaqBeta: 0.35, crudeSensitivity: 0.0, yieldFiiBeta: 0.15,
+                roe: 18.9, debtToEquity: 0.30, promoterPledge: 0, growth3y: 16,
+                fundNote: "Healthy ROE, zero pledge, and strong net-cash GenAI digital services balance sheet.",
+                catalyst: "GenAI digital engineering expansion + strong constant-currency growth outlook."
+            },
+            {
+                ticker: "VOLTAS.NS", name: "Voltas Ltd", sector: "Consumer",
+                ltp: null, change1d: null, rsi: 61.8, volRatio: 2.65, ema20Dist: 3.8, macd: "Bullish Cross",
+                newsSentiment: 86, nasdaqBeta: 0.05, crudeSensitivity: -0.10, yieldFiiBeta: 0.15,
+                roe: 13.4, debtToEquity: 0.12, promoterPledge: 0, growth3y: 19,
+                fundNote: "Tata Group market leader in room ACs with near-zero debt and strong brand moat.",
+                catalyst: "Domestic cooling segment pricing power + strong dealer restocking demand."
+            },
+            {
+                ticker: "ADANIPORTS.NS", name: "Adani Ports & SEZ Ltd", sector: "Power/Infra",
+                ltp: null, change1d: null, rsi: 64.0, volRatio: 2.75, ema20Dist: 4.0, macd: "Bullish Cross",
+                newsSentiment: 83, nasdaqBeta: 0.12, crudeSensitivity: -0.10, yieldFiiBeta: 0.25,
+                roe: 18.2, debtToEquity: 0.82, promoterPledge: 0, growth3y: 21,
+                fundNote: "Dominant port logistics moat with high EBITDA margins & steadily improving net debt/EBITDA.",
+                catalyst: "Record monthly port cargo throughput growth & institutional accumulation."
+            },
+            {
+                ticker: "MAXHEALTH.NS", name: "Max Healthcare Institute", sector: "Pharma",
+                ltp: null, change1d: null, rsi: 62.4, volRatio: 2.45, ema20Dist: 3.5, macd: "Bullish",
+                newsSentiment: 84, nasdaqBeta: 0.05, crudeSensitivity: 0.0, yieldFiiBeta: 0.12,
+                roe: 16.5, debtToEquity: 0.15, promoterPledge: 0, growth3y: 22,
+                fundNote: "Low-debt healthcare compounder with high occupancy and predictable cash flows.",
+                catalyst: "Rising ARPOB + defensive institutional rotation into domestic healthcare."
+            },
+            {
+                ticker: "DRREDDY.NS", name: "Dr. Reddy's Laboratories", sector: "Pharma",
+                ltp: null, change1d: null, rsi: 61.2, volRatio: 2.25, ema20Dist: 3.1, macd: "Bullish",
+                newsSentiment: 82, nasdaqBeta: 0.08, crudeSensitivity: 0.0, yieldFiiBeta: 0.10,
+                roe: 19.4, debtToEquity: 0.08, promoterPledge: 0, growth3y: 20,
+                fundNote: "Net-cash pharma bluechip with strong global generics pipeline and clean corporate governance.",
+                catalyst: "USFDA complex generic pipeline approvals + weak INR export margin tailwind."
+            }
+        ];
+
+        const runtimeApiKey = "";
+        let stocks = JSON.parse(JSON.stringify(INITIAL_STOCKS));
+        let priceSources = [];
+        let activeDrawerTicker = null;
+        let autoRefreshEnabled = true;
+        let countdown = 60;
+        let isSyncing = false;
+        const bgMacro = { nasdaq: -0.8, yield10y: 5.04, crude: 96.5, usdinr: 93.09, socioBonus: 3 };
+
+        function getGeminiKey() {
+            const saved = localStorage.getItem('indipulse_gemini_key');
+            return (saved && saved.trim()) ? saved.trim() : runtimeApiKey;
+        }
+
+        function evaluateStock(stock) {
+            const volScore = Math.min(100, Math.max(0, Math.round((stock.volRatio - 0.6) * 40)));
+            const rsiScore = (stock.rsi >= 55 && stock.rsi <= 72)
+                ? Math.round(100 - Math.abs(stock.rsi - 64) * 3.0)
+                : Math.max(15, Math.round(70 - Math.abs(stock.rsi - 60) * 2.5));
+            const macdPts = stock.macd === "Bullish Cross" ? 100 : stock.macd === "Bullish" ? 80 : 20;
+            const emaPts = stock.ema20Dist > 0 ? Math.min(100, 62 + stock.ema20Dist * 8) : Math.max(10, 45 + stock.ema20Dist * 10);
+            const trendScore = Math.round(macdPts * 0.6 + emaPts * 0.4);
+            const newsScore = Math.min(100, Math.max(0, Math.round((stock.newsSentiment + 100) / 2)));
+
+            const domesticAlpha = (volScore * 0.25) + (rsiScore * 0.20) + (trendScore * 0.25) + (newsScore * 0.30);
+            const nasdaqImpact = bgMacro.nasdaq * 8.5 * stock.nasdaqBeta;
+            const crudeImpact = ((bgMacro.crude - 80) / 10) * 9.5 * stock.crudeSensitivity;
+            const yieldImpact = -(bgMacro.yield10y - 4.25) * 12.5 * stock.yieldFiiBeta;
+            const overseasImpact = Math.max(-45, Math.min(15, Math.round(nasdaqImpact + crudeImpact + yieldImpact)));
+
+            const rawProb = domesticAlpha * 1.01 + overseasImpact * 0.90 + bgMacro.socioBonus;
+            const prob = Math.max(12, Math.min(95, Math.round(rawProb * 10) / 10));
+            const grade = prob >= 90 ? "S+" : prob >= 78 ? "A" : prob >= 60 ? "B" : "AVOID";
+            const hasPrice = typeof stock.ltp === 'number' && !isNaN(stock.ltp) && stock.ltp > 0;
+
+            const roePts = stock.roe >= 20 ? 35 : stock.roe >= 15 ? 28 : stock.roe >= 12 ? 20 : 10;
+            const debtPts = stock.debtToEquity <= 0.10 ? 30 : stock.debtToEquity <= 0.50 ? 24 : stock.debtToEquity <= 0.90 ? 16 : 5;
+            const pledgePts = stock.promoterPledge === 0 ? 20 : stock.promoterPledge <= 5 ? 12 : 0;
+            const growthPts = stock.growth3y >= 20 ? 15 : stock.growth3y >= 12 ? 11 : 6;
+            const fundScore = roePts + debtPts + pledgePts + growthPts;
+            const fundLabel = fundScore >= 85 ? "Fortress Safe Hold" : fundScore >= 72 ? "Solid Safe Hold" : fundScore >= 60 ? "Moderate Safety" : "Trap Risk";
+
+            return {
+                ...stock,
+                prob, grade, fundScore, fundLabel,
+                target10: hasPrice ? +(stock.ltp * 1.10).toFixed(2) : null,
+                stopLoss: hasPrice ? +(stock.ltp * 0.96).toFixed(2) : null
+            };
+        }
+
+        function getQualifyingStocks() {
+            return stocks.map(evaluateStock).filter(s => s.prob >= 78 && s.fundScore >= 70).sort((a, b) => b.prob - a.prob);
+        }
+
+        function formatINR(num) {
+            if (typeof num !== 'number' || isNaN(num)) return 'Fetching...';
+            return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumF
