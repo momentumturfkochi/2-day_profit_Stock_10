@@ -1,0 +1,19 @@
+{
+  "name": "IndiPulse +10% NSE Picks",
+  "short_name": "IndiPulse",
+  "description": "Live NSE +10% 2-day upside picks with Google Search real-time prices and fundamental safety filtering.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
