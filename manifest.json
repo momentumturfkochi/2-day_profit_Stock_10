@@ -1,19 +1,23 @@
 {
-  "name": "IndiPulse +10% NSE Picks",
-  "short_name": "IndiPulse",
-  "description": "Live NSE +10% 2-day upside picks with Google Search real-time prices and fundamental safety filtering.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "short_name": "IndiPulse PWA",
+  "name": "IndiPulse 48h Pro Scanner",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "start_url": "index.html",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "display": "standalone",
+  "orientation": "portrait"
 }
